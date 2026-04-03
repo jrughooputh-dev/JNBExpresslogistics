@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JNB Express — Same-Day Courier in Tbilisi</title>
+  <meta name="description" content="Same-day, overnight, and priority delivery in Tbilisi with live GPS tracking and photo confirmation on every order. Available 24/7."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;1,800;1,900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:#1B4F82;--blue2:#163E68;--brown:#5C3D2E;--brown2:#4A3025;
+      --offwht:#F5F0EB;--offwht2:#EDE7DF;--black:#0D0D0D;--white:#FFFFFF;
+      --text:#1C1C1C;--muted:#6A6560;--border:rgba(92,61,46,0.14);
+      --font-d:'Exo 2',sans-serif;--font-b:'Instrument Sans',sans-serif;
+      --nav-h:68px;--px:clamp(20px,6vw,80px);--py:clamp(72px,10vw,120px);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font-b);background:var(--offwht);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+    a{text-decoration:none;color:inherit;}
+
+    .eyebrow{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--brown);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+    .eyebrow::before{content:'';width:24px;height:2px;background:var(--brown);flex-shrink:0;}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease;}
+    .reveal.in{opacity:1;transform:none;}
+
+    /* ── NAV ── */
+    nav{position:fixed;inset:0 0 auto;height:var(--nav-h);z-index:999;display:flex;align-items:center;justify-content:space-between;padding:0 var(--px);background:rgba(245,240,235,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:box-shadow .3s;}
+    nav.scrolled{box-shadow:0 2px 20px rgba(0,0,0,.07);}
+
+    /* Logo — split colour Exo 2 italic */
+    .nav-logo{display:flex;align-items:baseline;cursor:pointer;user-select:none;position:relative;}
+    .nav-logo svg{width:72px;height:36px;overflow:visible;}
+
+    .nav-menu{display:flex;align-items:center;gap:36px;list-style:none;}
+    .nav-menu a{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.04em;transition:color .2s;}
+    .nav-menu a:hover{color:var(--blue);}
+    .nav-btn{background:var(--blue);color:var(--offwht)!important;padding:9px 22px;border-radius:6px;font-weight:600!important;font-size:13px!important;transition:background .2s,transform .15s!important;}
+    .nav-btn:hover{background:var(--blue2)!important;transform:translateY(-1px);}
+    .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:none;}
+    .burger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s;}
+    .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+    .burger.open span:nth-child(2){opacity:0;}
+    .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+    .mobile-menu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--offwht);border-bottom:1px solid var(--border);padding:20px var(--px) 28px;flex-direction:column;z-index:998;box-shadow:0 8px 24px rgba(0,0,0,.08);}
+    .mobile-menu.open{display:flex;}
+    .mobile-menu a{font-size:15px;font-weight:500;color:var(--text);padding:14px 0;border-bottom:1px solid var(--border);display:block;}
+    .mobile-menu a:last-child{border:none;}
+    .mobile-cta{margin-top:16px;background:var(--blue);color:var(--offwht)!important;text-align:center;padding:14px!important;border-radius:6px;font-weight:600!important;border:none!important;}
+
+    /* ── HERO ── */
+    #hero{min-height:100svh;padding:calc(var(--nav-h) + 60px) var(--px) 60px;display:flex;align-items:center;position:relative;overflow:hidden;}
+    #hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-55deg,transparent 0,transparent 58px,rgba(27,79,130,.025) 58px,rgba(27,79,130,.025) 60px);pointer-events:none;}
+    #hero::after{content:'';position:absolute;top:0;right:0;width:38%;height:100%;background:var(--blue);clip-path:polygon(18% 0,100% 0,100% 100%,0% 100%);opacity:.04;pointer-events:none;}
+    .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%;max-width:1200px;}
+
+    /* Hero logo — large split colour */
+    .hero-logo-mark{margin-bottom:28px;}
+    .hero-logo-mark svg{overflow:visible;}
+
+    .hero-title{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:clamp(44px,6.5vw,82px);line-height:.96;letter-spacing:-1px;margin-bottom:26px;}
+    .ht-blue{color:var(--blue);display:block;}.ht-brown{color:var(--brown);display:block;}
+    .hero-sub{font-size:clamp(15px,1.5vw,17px);line-height:1.75;color:var(--muted);max-width:480px;margin-bottom:36px;}
+    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:6px;font-family:var(--font-b);font-size:14px;font-weight:600;letter-spacing:.03em;cursor:pointer;border:none;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap;}
+    .btn:hover{transform:translateY(-2px);}
+    .btn-primary{background:var(--blue);color:var(--offwht);box-shadow:0 4px 16px rgba(27,79,130,.25);}
+    .btn-primary:hover{background:var(--blue2);box-shadow:0 6px 20px rgba(27,79,130,.3);}
+    .btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)!important;}
+    .btn-outline:hover{background:var(--blue);color:var(--offwht);}
+    .hero-proof{display:flex;gap:32px;margin-top:48px;padding-top:36px;border-top:1px solid var(--border);flex-wrap:wrap;}
+    .proof-num{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:28px;color:var(--blue);line-height:1;}
+    .proof-txt{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:5px;}
+    .hero-right{display:flex;flex-direction:column;gap:14px;}
+    .t-card{background:var(--white);border-radius:10px;padding:18px 22px;border:1px solid rgba(27,79,130,.1);box-shadow:0 2px 16px rgba(0,0,0,.06);transition:transform .3s,box-shadow .3s;}
+    .t-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.1);}
+    .t-card:nth-child(2){margin-left:24px;}.t-card:nth-child(3){margin-right:24px;}
+    .tc-status{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+    .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    .dot-blue{background:var(--blue);}.dot-amber{background:#D4821A;}.dot-green{background:#1E8A4C;}
+    .status-blue{color:var(--blue);}.status-amber{color:#D4821A;}.status-green{color:#1E8A4C;}
+    .tc-id{font-family:var(--font-d);font-weight:700;font-size:17px;color:var(--text);margin-bottom:5px;}
+    .tc-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+    .tc-bar{margin-top:12px;height:3px;border-radius:3px;background:var(--offwht2);overflow:hidden;}
+    .tc-fill{height:100%;border-radius:3px;}
+
+    /* ── TRUST BAR ── */
+    .trust-bar{background:var(--blue);padding:22px var(--px);display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:16px;}
+    .tb-item{display:flex;align-items:center;gap:10px;color:var(--offwht);}
+    .tb-icon{font-size:18px;}.tb-text{font-size:13px;font-weight:500;letter-spacing:.03em;}
+    .tb-div{width:1px;height:24px;background:rgba(245,240,235,.2);}
+
+    /* ── SERVICES ── */
+    #services{padding:var(--py) var(--px);background:var(--white);}
+    .section-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px;}
+    .section-title{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:clamp(30px,3.8vw,50px);line-height:1.05;color:var(--blue);}
+    .section-sub{font-size:15px;line-height:1.75;color:var(--muted);max-width:420px;}
+    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--offwht2);border:1px solid var(--offwht2);border-radius:16px;overflow:hidden;}
+    .svc{background:var(--white);padding:clamp(28px,4vw,44px) clamp(24px,3vw,36px);position:relative;overflow:hidden;transition:background .3s;cursor:default;}
+    .svc:hover{background:var(--blue);}
+    .svc:hover .svc-n,.svc:hover .svc-t{color:var(--offwht);}
+    .svc:hover .svc-d{color:rgba(245,240,235,.7);}
+    .svc:hover .svc-bar{background:rgba(245,240,235,.25);}
+    .svc-n{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:52px;line-height:1;color:rgba(27,79,130,.07);position:absolute;top:14px;right:18px;transition:color .3s;pointer-events:none;}
+    .svc:hover .svc-n{color:rgba(245,240,235,.08);}
+    .svc-icon{font-size:24px;margin-bottom:18px;}
+    .svc-bar{width:28px;height:2px;background:var(--brown);margin-bottom:16px;transition:background .3s;}
+    .svc-t{font-family:var(--font-d);font-weight:700;font-size:17px;color:var(--blue);margin-bottom:10px;transition:color .3s;}
+    .svc-d{font-size:13.5px;line-height:1.7;color:var(--muted);transition:color .3s;}
+
+    /* ── HOW IT WORKS ── */
+    #how{padding:var(--py) var(--px);background:var(--blue);position:relative;overflow:hidden;}
+    #how::after{content:'JNB';position:absolute;right:-10px;bottom:-30px;font-family:var(--font-d);font-style:italic;font-weight:900;font-size:clamp(120px,22vw,280px);color:rgba(245,240,235,.035);line-height:1;pointer-events:none;user-select:none;}
+    #how .eyebrow{color:rgba(245,240,235,.5);}#how .eyebrow::before{background:rgba(245,240,235,.4);}
+    #how .section-title{color:var(--offwht);}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:52px;position:relative;z-index:1;}
+    .step{padding:clamp(24px,3vw,40px) clamp(20px,2.5vw,32px);border-left:1px solid rgba(245,240,235,.12);}
+    .step:first-child{border-left:none;}
+    .step-num{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:54px;line-height:1;color:var(--offwht);opacity:.2;margin-bottom:18px;}
+    .step-t{font-family:var(--font-d);font-weight:700;font-size:16px;color:var(--offwht);margin-bottom:10px;}
+    .step-d{font-size:13px;line-height:1.75;color:rgba(245,240,235,.58);}
+
+    /* ── PRICING ── */
+    #pricing{padding:var(--py) var(--px);background:var(--offwht);}
+    .pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:52px;}
+    .price-card{background:var(--white);border-radius:16px;overflow:hidden;border:1px solid var(--border);transition:transform .2s,box-shadow .2s;}
+    .price-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(27,79,130,.12);}
+    .price-card.featured{border:2px solid var(--blue);position:relative;}
+    .featured-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--blue);color:var(--offwht);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:0 0 8px 8px;white-space:nowrap;}
+    .price-top{background:var(--blue);padding:28px 24px 24px;}
+    .price-card:not(.featured) .price-top{background:var(--offwht2);}
+    .price-zone{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+    .price-card.featured .price-zone{color:rgba(245,240,235,.7);}
+    .price-card:not(.featured) .price-zone{color:var(--muted);}
+    .price-range{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:36px;line-height:1;margin-bottom:4px;}
+    .price-card.featured .price-range{color:var(--offwht);}
+    .price-card:not(.featured) .price-range{color:var(--blue);}
+    .price-unit{font-size:12px;font-weight:500;}
+    .price-card.featured .price-unit{color:rgba(245,240,235,.6);}
+    .price-card:not(.featured) .price-unit{color:var(--muted);}
+    .price-body{padding:22px 24px;}
+    .price-distance{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+    .price-features{display:flex;flex-direction:column;gap:9px;}
+    .pf{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);line-height:1.5;}
+    .pf::before{content:'✓';color:var(--blue);font-weight:700;font-size:13px;flex-shrink:0;margin-top:1px;}
+    .price-note{margin-top:52px;background:var(--white);border-radius:12px;padding:24px 28px;border:1px solid var(--border);display:flex;gap:16px;align-items:flex-start;}
+    .pn-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+    .pn-title{font-weight:600;font-size:14px;color:var(--text);margin-bottom:6px;}
+    .pn-text{font-size:13px;color:var(--muted);line-height:1.7;}
+
+    /* ── ABOUT ── */
+    #about{padding:var(--py) var(--px);background:var(--white);display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,100px);align-items:center;}
+    .about-title{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:clamp(28px,3.5vw,46px);line-height:1.08;color:var(--blue);margin-bottom:22px;}
+    .about-body{font-size:15px;line-height:1.8;color:var(--muted);margin-bottom:16px;}
+    .about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px;}
+    .pillar{background:var(--offwht);border-radius:10px;padding:18px 20px;border-left:3px solid var(--blue);}
+    .pillar:nth-child(even){border-left-color:var(--brown);}
+    .pillar-t{font-weight:600;font-size:13.5px;color:var(--text);margin-bottom:5px;}
+    .pillar-d{font-size:12px;color:var(--muted);line-height:1.6;}
+    .about-visual{display:flex;flex-direction:column;gap:16px;}
+
+    /* About logo — split colour large */
+    .av-logo{margin-bottom:4px;}
+    .av-logo svg{overflow:visible;}
+
+    .av-tag{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:var(--offwht);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border-radius:6px;width:fit-content;}
+    .av-stat{background:var(--offwht);border-radius:10px;padding:20px 22px;display:flex;gap:16px;align-items:center;border:1px solid var(--border);}
+    .avs-n{font-family:var(--font-d);font-style:italic;font-weight:900;font-size:32px;color:var(--blue);white-space:nowrap;line-height:1;}
+    .avs-t{font-size:13px;color:var(--muted);line-height:1.6;}
+
+    /* ── TESTIMONIALS ── */
+    #testimonials{padding:var(--py) var(--px);background:var(--offwht);}
+    .t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px;}
+    .t-item{background:var(--white);border-radius:16px;padding:clamp(24px,3vw,36px);border-top:3px solid var(--blue);display:flex;flex-direction:column;}
+    .t-item:nth-child(2){border-top-color:var(--brown);}
+    .t-stars{color:#C8961A;font-size:13px;letter-spacing:2px;margin-bottom:16px;}
+    .t-qm{font-family:Georgia,serif;font-size:52px;line-height:1;color:var(--blue);opacity:.15;margin-bottom:-8px;}
+    .t-item:nth-child(2) .t-qm{color:var(--brown);}
+    .t-text{font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:24px;flex:1;}
+    .t-author{display:flex;align-items:center;gap:12px;}
+    .t-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:700;font-size:13px;color:var(--offwht);flex-shrink:0;}
+    .t-name{font-weight:600;font-size:13.5px;color:var(--text);}
+    .t-role{font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+    /* ── CONTACT ── */
+    #contact{padding:var(--py) var(--px);background:var(--black);position:relative;overflow:hidden;}
+    #contact::before{content:'';position:absolute;top:-120px;right:-120px;width:480px;height:480px;border-radius:50%;background:var(--blue);opacity:.07;pointer-events:none;}
+    #contact::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;border-radius:50%;background:var(--brown);opacity:.06;pointer-events:none;}
+    #contact .eyebrow{color:rgba(245,240,235,.45);}#contact .eyebrow::before{background:rgba(245,240,235,.35);}
+    #contact .section-title{color:var(--offwht);}
+    .contact-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(40px,7vw,100px);margin-top:52px;position:relative;z-index:1;}
+    .contact-lead{font-size:15px;line-height:1.8;color:rgba(245,240,235,.55);margin-bottom:36px;}
+    .c-item{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+    .c-ico{width:38px;height:38px;border-radius:6px;background:rgba(27,79,130,.2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+    .c-lbl{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,235,.4);margin-bottom:3px;}
+    .c-val{font-size:14px;color:var(--offwht);font-weight:500;}
+    .c-sub{font-size:12px;color:rgba(245,240,235,.4);margin-top:2px;}
+    .wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#1FAD4A;color:white;padding:13px 24px;border-radius:6px;font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:background .2s,transform .15s;margin-top:28px;width:100%;}
+    .wa-btn:hover{background:#178a3b;transform:translateY(-1px);}
+    form{display:flex;flex-direction:column;gap:14px;background:rgba(245,240,235,.04);border:1px solid rgba(245,240,235,.1);border-radius:16px;padding:32px;}
+    .f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .f-group{display:flex;flex-direction:column;gap:6px;}
+    .f-label{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,235,.45);}
+    .f-input,.f-select,.f-textarea{background:rgba(245,240,235,.07);border:1px solid rgba(245,240,235,.12);border-radius:6px;padding:12px 15px;font-family:var(--font-b);font-size:14px;color:var(--offwht);outline:none;width:100%;transition:border-color .2s;}
+    .f-input::placeholder,.f-textarea::placeholder{color:rgba(245,240,235,.22);}
+    .f-input:focus,.f-select:focus,.f-textarea:focus{border-color:rgba(27,79,130,.7);}
+    .f-select{cursor:pointer;appearance:none;}
+    .f-select option{background:#1a1a1a;color:white;}
+    .f-textarea{resize:vertical;min-height:100px;}
+    .f-submit{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:var(--offwht);border:none;border-radius:6px;padding:15px;font-family:var(--font-b);font-size:14px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .2s,transform .15s;margin-top:4px;}
+    .f-submit:hover{background:var(--blue2);transform:translateY(-1px);}
+    .f-submit.sent{background:#1E8A4C;}
+
+    /* ── FOOTER ── */
+    footer{background:#080808;padding:36px var(--px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid rgba(245,240,235,.06);}
+    .foot-logo svg{overflow:visible;}
+    .foot-links{display:flex;gap:20px;flex-wrap:wrap;}
+    .foot-links a{font-size:12px;color:rgba(245,240,235,.35);transition:color .2s;}
+    .foot-links a:hover{color:var(--offwht);}
+    .foot-copy{font-size:12px;color:rgba(245,240,235,.25);}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1100px){
+      .pricing-grid{grid-template-columns:repeat(2,1fr);}
+    }
+    @media(max-width:1024px){
+      .steps{grid-template-columns:repeat(2,1fr);}
+      .step{border-left:1px solid rgba(245,240,235,.12);}
+      .step:nth-child(odd){border-left:none;}
+      .step:nth-child(3),.step:nth-child(4){border-top:1px solid rgba(245,240,235,.12);}
+    }
+    @media(max-width:768px){
+      .nav-menu{display:none;}.burger{display:flex;}
+      .hero-inner{grid-template-columns:1fr;gap:40px;}
+      .hero-right{display:none;}
+      .section-head{grid-template-columns:1fr;gap:14px;}
+      .section-sub{max-width:none;}
+      .services-grid{grid-template-columns:1fr 1fr;}
+      #about{grid-template-columns:1fr;}
+      .about-visual{order:-1;}
+      .t-grid{grid-template-columns:1fr;}
+      .contact-grid{grid-template-columns:1fr;}
+      .trust-bar{gap:12px;}.tb-div{display:none;}
+      footer{flex-direction:column;align-items:center;text-align:center;}
+      .pricing-grid{grid-template-columns:1fr 1fr;}
+    }
+    @media(max-width:480px){
+      :root{--px:18px;}
+      .services-grid{grid-template-columns:1fr;}
+      .steps{grid-template-columns:1fr;}
+      .step{border-left:none!important;border-top:1px solid rgba(245,240,235,.12);}
+      .step:first-child{border-top:none;}
+      .about-pillars{grid-template-columns:1fr;}
+      .f-row{grid-template-columns:1fr;}
+      .hero-proof{gap:20px;}
+      form{padding:22px 18px;}
+      .hero-title{font-size:clamp(38px,11vw,56px);}
+      .pricing-grid{grid-template-columns:1fr;}
+    }
+    @media(min-width:1400px){:root{--px:100px;}}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <!-- Split colour SVG logo -->
+  <div class="nav-logo">
+    <svg viewBox="0 0 90 40" width="90" height="40" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="nav-top"><rect x="0" y="0" width="90" height="23"/></clipPath>
+        <clipPath id="nav-bot"><rect x="0" y="23" width="90" height="17"/></clipPath>
+      </defs>
+      <text x="2" y="35" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="36" fill="#1B4F82" clip-path="url(#nav-top)" letter-spacing="2">JNB</text>
+      <text x="2" y="35" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="36" fill="#5C3D2E" clip-path="url(#nav-bot)" letter-spacing="2">JNB</text>
+    </svg>
+  </div>
+  <ul class="nav-menu">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="nav-btn">Book a delivery</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#services" onclick="closeMenu()">Services</a>
+  <a href="#pricing" onclick="closeMenu()">Pricing</a>
+  <a href="#how" onclick="closeMenu()">How it works</a>
+  <a href="#about" onclick="closeMenu()">About</a>
+  <a href="#testimonials" onclick="closeMenu()">Clients</a>
+  <a href="#contact" class="mobile-cta" onclick="closeMenu()">Book a delivery</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-left reveal">
+
+      <!-- Large split colour logo in hero -->
+      <div class="hero-logo-mark" style="margin-bottom:28px;">
+        <svg viewBox="0 0 260 100" width="260" height="100" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+          <defs>
+            <clipPath id="h-top"><rect x="0" y="0" width="260" height="60"/></clipPath>
+            <clipPath id="h-bot"><rect x="0" y="60" width="260" height="40"/></clipPath>
+          </defs>
+          <text x="4" y="88" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="100" fill="#1B4F82" clip-path="url(#h-top)" letter-spacing="-2">JNB</text>
+          <text x="4" y="88" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="100" fill="#5C3D2E" clip-path="url(#h-bot)" letter-spacing="-2">JNB</text>
+        </svg>
+      </div>
+
+      <div class="eyebrow">Tbilisi's premium courier · Available 24/7</div>
+      <h1 class="hero-title">
+        <span class="ht-blue">Every package.</span>
+        <span class="ht-brown">Every proof.</span>
+        <span class="ht-blue">Every time.</span>
+      </h1>
+      <p class="hero-sub">We photograph your package at pickup, share a live GPS link the moment we collect it, and confirm delivery with photo proof — all within the same day. No other courier in Tbilisi does all three.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">
+          Book a delivery
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#pricing" class="btn btn-outline">See pricing</a>
+      </div>
+      <div class="hero-proof">
+        <div class="proof-item"><div class="proof-num">24/7</div><div class="proof-txt">Always available</div></div>
+        <div class="proof-item"><div class="proof-num">Live</div><div class="proof-txt">GPS tracking</div></div>
+        <div class="proof-item"><div class="proof-num">Photo</div><div class="proof-txt">Sent at pickup & delivery</div></div>
+        <div class="proof-item"><div class="proof-num">EN/KA</div><div class="proof-txt">Multilingual</div></div>
+      </div>
+    </div>
+    <div class="hero-right reveal" style="transition-delay:.15s;">
+      <div class="t-card">
+        <div class="tc-status"><div class="dot dot-blue"></div><span class="status-blue">Picked up</span></div>
+        <div class="tc-id">JNB-001</div>
+        <div class="tc-desc">Package photographed · Live GPS link sent to recipient</div>
+        <div class="tc-bar"><div class="tc-fill" style="width:35%;background:var(--blue);"></div></div>
+      </div>
+      <div class="t-card">
+        <div class="tc-status"><div class="dot dot-amber"></div><span class="status-amber">En route</span></div>
+        <div class="tc-id">JNB-001</div>
+        <div class="tc-desc">GPS active · ETA 40 minutes · Rustaveli Ave</div>
+        <div class="tc-bar"><div class="tc-fill" style="width:62%;background:#D4821A;"></div></div>
+      </div>
+      <div class="t-card">
+        <div class="tc-status"><div class="dot dot-green"></div><span class="status-green">Delivered</span></div>
+        <div class="tc-id">JNB-001</div>
+        <div class="tc-desc">Delivery photo sent · Signed off · Complete</div>
+        <div class="tc-bar"><div class="tc-fill" style="width:100%;background:#1E8A4C;"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="tb-item"><span class="tb-icon">📸</span><span class="tb-text">Photo sent at pickup and delivery</span></div>
+  <div class="tb-div"></div>
+  <div class="tb-item"><span class="tb-icon">📍</span><span class="tb-text">Live GPS tracking link</span></div>
+  <div class="tb-div"></div>
+  <div class="tb-item"><span class="tb-icon">⚡</span><span class="tb-text">Emergency &amp; priority dispatch</span></div>
+  <div class="tb-div"></div>
+  <div class="tb-item"><span class="tb-icon">🌐</span><span class="tb-text">English, Georgian &amp; more</span></div>
+  <div class="tb-div"></div>
+  <div class="tb-item"><span class="tb-icon">🕐</span><span class="tb-text">Available 24 hours, 7 days</span></div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">What we offer</div><h2 class="section-title">Any delivery.<br>Any request.</h2></div>
+    <p class="section-sub">From urgent emergency dispatches to custom logistics agreements — we handle what you need, when you need it.</p>
+  </div>
+  <div class="services-grid reveal">
+    <div class="svc">
+      <div class="svc-n">01</div><div class="svc-icon">🚐</div><div class="svc-bar"></div>
+      <div class="svc-t">Same-day delivery</div>
+      <p class="svc-d">Order before 12pm, delivered by 6pm anywhere in Tbilisi. Guaranteed. Perfect for hotels, boutiques, and importers.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-n">02</div><div class="svc-icon">⚡</div><div class="svc-bar"></div>
+      <div class="svc-t">Emergency &amp; priority dispatch</div>
+      <p class="svc-d">Need it moved right now? We accept on-call and emergency requests at any hour. Your urgency is our priority.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-n">03</div><div class="svc-icon">🌙</div><div class="svc-bar"></div>
+      <div class="svc-t">Overnight delivery</div>
+      <p class="svc-d">Book before midnight, delivered first thing in the morning. Reliable overnight service with full tracking and confirmation.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-n">04</div><div class="svc-icon">📋</div><div class="svc-bar"></div>
+      <div class="svc-t">Custom logistics agreements</div>
+      <p class="svc-d">Hotels, retail chains, importers, e-commerce — we tailor a delivery plan around your volume, schedule, and budget. No rigid packages, just what works for you.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-n">05</div><div class="svc-icon">🌐</div><div class="svc-bar"></div>
+      <div class="svc-t">Multilingual service</div>
+      <p class="svc-d">Full English and Georgian communication, invoicing, and support. We work with international businesses and expats operating in Georgia.</p>
+    </div>
+    <div class="svc">
+      <div class="svc-n">06</div><div class="svc-icon">📸</div><div class="svc-bar"></div>
+      <div class="svc-t">Full proof of delivery</div>
+      <p class="svc-d">Photo at pickup. Photo at delivery. Both sent via WhatsApp within 60 seconds. Live GPS link active throughout. Zero disputes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="reveal"><div class="eyebrow">The process</div><h2 class="section-title">Four steps.<br>Zero guesswork.</h2></div>
+  <div class="steps">
+    <div class="step reveal"><div class="step-num">01</div><div class="step-t">You book via WhatsApp</div><p class="step-d">Send us pickup address, delivery address, and package details. We confirm within 10 minutes around the clock.</p></div>
+    <div class="step reveal" style="transition-delay:.1s;"><div class="step-num">02</div><div class="step-t">We pick up and photograph</div><p class="step-d">Our courier arrives, photographs the package, and sends you the image within 60 seconds of collection.</p></div>
+    <div class="step reveal" style="transition-delay:.2s;"><div class="step-num">03</div><div class="step-t">Live GPS link activates</div><p class="step-d">A tracking link goes to both you and the recipient the moment we pick up. Watch the delivery happen in real time.</p></div>
+    <div class="step reveal" style="transition-delay:.3s;"><div class="step-num">04</div><div class="step-t">Delivered and confirmed</div><p class="step-d">Delivery photo, signed confirmation, and a WhatsApp message. The loop is always closed, no exceptions.</p></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">Transparent pricing</div><h2 class="section-title">Simple rates.<br>No surprises.</h2></div>
+    <p class="section-sub">Pricing is based on delivery distance within Tbilisi. All tiers include live GPS tracking, photo at pickup, and photo confirmation at delivery.</p>
+  </div>
+  <div class="pricing-grid reveal">
+
+    <div class="price-card">
+      <div class="price-top">
+        <div class="price-zone">Zone 1 — Local</div>
+        <div class="price-range">8 <span style="font-size:18px;font-style:normal;font-weight:600;">GEL</span></div>
+        <div class="price-unit">per delivery</div>
+      </div>
+      <div class="price-body">
+        <div class="price-distance">Up to 3 km · Same district</div>
+        <div class="price-features">
+          <div class="pf">Live GPS tracking link</div>
+          <div class="pf">Photo at pickup &amp; delivery</div>
+          <div class="pf">WhatsApp confirmation</div>
+          <div class="pf">Delivery within 2 hours</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="price-card featured">
+      <div class="featured-badge">Most popular</div>
+      <div class="price-top">
+        <div class="price-zone">Zone 2 — City</div>
+        <div class="price-range">15 <span style="font-size:18px;font-style:normal;font-weight:600;">GEL</span></div>
+        <div class="price-unit">per delivery</div>
+      </div>
+      <div class="price-body">
+        <div class="price-distance">3–10 km · Cross-district Tbilisi</div>
+        <div class="price-features">
+          <div class="pf">Live GPS tracking link</div>
+          <div class="pf">Photo at pickup &amp; delivery</div>
+          <div class="pf">WhatsApp confirmation</div>
+          <div class="pf">Same-day guaranteed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="price-card">
+      <div class="price-top">
+        <div class="price-zone">Zone 3 — Extended</div>
+        <div class="price-range">25 <span style="font-size:18px;font-style:normal;font-weight:600;">GEL</span></div>
+        <div class="price-unit">per delivery</div>
+      </div>
+      <div class="price-body">
+        <div class="price-distance">10–20 km · Greater Tbilisi area</div>
+        <div class="price-features">
+          <div class="pf">Live GPS tracking link</div>
+          <div class="pf">Photo at pickup &amp; delivery</div>
+          <div class="pf">WhatsApp confirmation</div>
+          <div class="pf">Same-day or overnight</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="price-card">
+      <div class="price-top">
+        <div class="price-zone">Custom — Volume</div>
+        <div class="price-range" style="font-size:28px;">Custom</div>
+        <div class="price-unit">tailored to your business</div>
+      </div>
+      <div class="price-body">
+        <div class="price-distance">20+ deliveries per month</div>
+        <div class="price-features">
+          <div class="pf">Discounted per-delivery rate</div>
+          <div class="pf">Priority dispatch queue</div>
+          <div class="pf">Dedicated WhatsApp line</div>
+          <div class="pf">Monthly invoice &amp; reporting</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="price-note reveal">
+    <div class="pn-icon">⚡</div>
+    <div>
+      <div class="pn-title">Emergency &amp; overnight surcharges</div>
+      <div class="pn-text">Emergency priority dispatch (response within 30 minutes) carries a 50% surcharge on the zone rate. Overnight delivery (booked after 8pm, delivered by 8am) is charged at the standard zone rate with a flat 10 GEL overnight fee. All prices are per package. For heavy or oversized items, please contact us for a custom quote.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="eyebrow">Who we are</div>
+    <h2 class="about-title">We set the standard.<br>You set the expectation.</h2>
+    <p class="about-body">JNB Express was founded after seeing a clear gap in Tbilisi's courier market — no local operator offered live GPS tracking, English service, and photo proof simultaneously. So we built it from the ground up.</p>
+    <p class="about-body">One van. One promise. Treat every package like it belongs to someone who matters. That is the standard we hold on every single delivery — same-day, overnight, or emergency.</p>
+    <div class="about-pillars">
+      <div class="pillar"><div class="pillar-t">Zero lost parcels</div><div class="pillar-d">Photo proof at every stage eliminates disputes entirely.</div></div>
+      <div class="pillar"><div class="pillar-t">Full transparency</div><div class="pillar-d">Live GPS — not "it's on the way" without a link to prove it.</div></div>
+      <div class="pillar"><div class="pillar-t">Professional conduct</div><div class="pillar-d">Uniform, punctual, 15-minute pre-arrival call, always.</div></div>
+      <div class="pillar"><div class="pillar-t">Always available</div><div class="pillar-d">24/7 operations including weekends and public holidays.</div></div>
+    </div>
+  </div>
+  <div class="about-visual reveal" style="transition-delay:.15s;">
+    <!-- Large split colour logo -->
+    <div class="av-logo">
+      <svg viewBox="0 0 280 130" width="280" height="130" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+        <defs>
+          <clipPath id="a-top"><rect x="0" y="0" width="280" height="78"/></clipPath>
+          <clipPath id="a-bot"><rect x="0" y="78" width="280" height="52"/></clipPath>
+        </defs>
+        <text x="4" y="114" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="128" fill="#1B4F82" clip-path="url(#a-top)" letter-spacing="-3">JNB</text>
+        <text x="4" y="114" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="128" fill="#5C3D2E" clip-path="url(#a-bot)" letter-spacing="-3">JNB</text>
+      </svg>
+    </div>
+    <div class="av-tag">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M6 3v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Tbilisi, Georgia · Est. 2026 · 24/7
+    </div>
+    <div class="av-stat"><div class="avs-n">100%</div><div class="avs-t">Photo confirmation sent within 60 seconds of pickup on every order — no exceptions.</div></div>
+    <div class="av-stat"><div class="avs-n">24/7</div><div class="avs-t">Operations including emergency dispatch, overnight, and public holidays.</div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">Client feedback</div><h2 class="section-title">What our<br>clients say.</h2></div>
+    <p class="section-sub">From boutique hotels to import businesses — professional courier service that speaks for itself.</p>
+  </div>
+  <div class="t-grid">
+    <div class="t-item reveal">
+      <div class="t-stars">★★★★★</div><div class="t-qm">"</div>
+      <p class="t-text">Finally a courier in Tbilisi that actually calls before arriving. The live tracking link changed how we manage deliveries for our guests entirely.</p>
+      <div class="t-author"><div class="t-av" style="background:var(--blue);">NK</div><div><div class="t-name">Nino K.</div><div class="t-role">Operations Manager, Boutique Hotel</div></div></div>
+    </div>
+    <div class="t-item reveal" style="transition-delay:.1s;">
+      <div class="t-stars">★★★★★</div><div class="t-qm">"</div>
+      <p class="t-text">We import regularly and the photo at pickup is a game changer. No more arguments about whether the package left our warehouse in good condition.</p>
+      <div class="t-author"><div class="t-av" style="background:var(--brown);">DM</div><div><div class="t-name">David M.</div><div class="t-role">Director, Import Business</div></div></div>
+    </div>
+    <div class="t-item reveal" style="transition-delay:.2s;">
+      <div class="t-stars">★★★★★</div><div class="t-qm">"</div>
+      <p class="t-text">As an international business owner in Tbilisi, having a courier who communicates in English and sends proper invoices is worth every extra GEL.</p>
+      <div class="t-author"><div class="t-av" style="background:var(--blue);">AL</div><div><div class="t-name">Alex L.</div><div class="t-role">Founder, E-commerce Brand</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal"><div class="eyebrow">Get in touch</div><h2 class="section-title">Ready to deliver?</h2></div>
+  <div class="contact-grid">
+    <div class="reveal">
+      <p class="contact-lead">We respond within 10 minutes around the clock. For emergency or same-day requests, WhatsApp is the fastest way to reach us.</p>
+      <div class="c-item"><div class="c-ico">📱</div><div><div class="c-lbl">WhatsApp</div><div class="c-val">+995 XXX XXX XXX</div><div class="c-sub">Fastest response · Available 24/7</div></div></div>
+      <div class="c-item"><div class="c-ico">✉️</div><div><div class="c-lbl">Email</div><div class="c-val">hello@jnbexpress.com</div><div class="c-sub">For quotes and B2B inquiries</div></div></div>
+      <div class="c-item"><div class="c-ico">📍</div><div><div class="c-lbl">Service area</div><div class="c-val">Tbilisi, Georgia</div><div class="c-sub">All districts · Greater Tbilisi area</div></div></div>
+      <div class="c-item"><div class="c-ico">🕐</div><div><div class="c-lbl">Hours of operation</div><div class="c-val">24 hours · 7 days a week</div><div class="c-sub">Including weekends and public holidays</div></div></div>
+      <button class="wa-btn" onclick="window.open('https://wa.me/995XXXXXXXXX','_blank')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Message us on WhatsApp
+      </button>
+    </div>
+    <form class="reveal" style="transition-delay:.15s;" onsubmit="submitForm(event)">
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Your name</label><input class="f-input" type="text" placeholder="Giorgi Beridze" required/></div>
+        <div class="f-group"><label class="f-label">Phone / WhatsApp</label><input class="f-input" type="tel" placeholder="+995 5XX XXX XXX" required/></div>
+      </div>
+      <div class="f-group"><label class="f-label">Business name (optional)</label><input class="f-input" type="text" placeholder="Your company"/></div>
+      <div class="f-group">
+        <label class="f-label">Service needed</label>
+        <select class="f-select">
+          <option value="">Select a service</option>
+          <option>Same-day delivery</option>
+          <option>Emergency / priority dispatch</option>
+          <option>Overnight delivery</option>
+          <option>Next-day delivery</option>
+          <option>Custom logistics agreement</option>
+          <option>One-off delivery</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="f-group"><label class="f-label">Message</label><textarea class="f-textarea" placeholder="Tell us about your delivery needs — volume, frequency, locations, urgency..."></textarea></div>
+      <button type="submit" class="f-submit" id="submit-btn">
+        Send request
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">
+    <svg viewBox="0 0 72 32" width="72" height="32" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+      <defs>
+        <clipPath id="f-top"><rect x="0" y="0" width="72" height="18"/></clipPath>
+        <clipPath id="f-bot"><rect x="0" y="18" width="72" height="14"/></clipPath>
+      </defs>
+      <text x="2" y="28" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="28" fill="#1B4F82" clip-path="url(#f-top)" letter-spacing="1">JNB</text>
+      <text x="2" y="28" font-family="Exo 2, sans-serif" font-style="italic" font-weight="900" font-size="28" fill="#5C3D2E" clip-path="url(#f-bot)" letter-spacing="1">JNB</text>
+    </svg>
+  </div>
+  <div class="foot-copy">© 2026 JNB Express Logistics · Tbilisi, Georgia · 24/7</div>
+  <div class="foot-links">
+    <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#how">Process</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>30));
+  const burger=document.getElementById('burger');
+  const mm=document.getElementById('mobile-menu');
+  burger.addEventListener('click',()=>{burger.classList.toggle('open');mm.classList.toggle('open');});
+  function closeMenu(){burger.classList.remove('open');mm.classList.remove('open');}
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+  document.querySelectorAll('.svc').forEach((el,i)=>{el.style.transitionDelay=(i*60)+'ms';});
+  function submitForm(e){
+    e.preventDefault();
+    const btn=document.getElementById('submit-btn');
+    btn.classList.add('sent');
+    btn.innerHTML='&#10003; Request sent — we\'ll respond within 10 minutes';
+    btn.disabled=true;
+    setTimeout(()=>{
+      btn.classList.remove('sent');btn.disabled=false;
+      btn.innerHTML='Send request <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      e.target.reset();
+    },5000);
+  }
+</script>
+</body>
+</html>
